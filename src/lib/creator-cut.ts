@@ -15,7 +15,11 @@ export function videoDuration(file: File): Promise<number> {
     const v = document.createElement("video");
     const url = URL.createObjectURL(file);
     const t = setTimeout(() => done(0), 20000);
-    const done = (d: number) => { clearTimeout(t); URL.revokeObjectURL(url); d > 0 && isFinite(d) ? resolve(d) : reject(new Error("This file can't be read. Save the recording as MP4 and try again.")); };
+    const done = (d: number) => {
+      clearTimeout(t); URL.revokeObjectURL(url);
+      if (d > 0 && isFinite(d)) resolve(d);
+      else cutterDuration(file).then(resolve, reject); // the browser can't play it, but the cutter may still read it
+    };
     v.preload = "metadata";
     v.onloadedmetadata = () => done(v.duration);
     v.onerror = () => done(0);
@@ -34,6 +38,19 @@ async function loadFFmpeg() {
     } catch { ff.terminate(); }
   }
   throw new Error("The video cutter didn't load. Refresh the page and try again.");
+}
+
+async function cutterDuration(file: File): Promise<number> {
+  const ff = await loadFFmpeg();
+  try {
+    let d = 0;
+    ff.on("log", ({ message }: { message: string }) => { const m = message.match(/Duration: (\d+):(\d+):([\d.]+)/); if (m) d = +m[1] * 3600 + +m[2] * 60 + +m[3]; });
+    await ff.createDir("/in");
+    await ff.mount("WORKERFS" as any, { blobs: [{ name: "rec", data: file }] } as any, "/in");
+    await ff.exec(["-i", "/in/rec"]);
+    if (!d) throw new Error("This file can't be read. Save the recording as MP4 and try again.");
+    return d;
+  } finally { ff.terminate(); }
 }
 
 export async function cutVideo(
@@ -58,7 +75,7 @@ export async function cutVideo(
       let code = 1;
       if (song) {
         await ff.writeFile("song.mp3", await getSong(song.id));
-        const mix = `[0:a]volume=0.35[g];[1:a]volume=0.8,afade=t=out:st=${Math.max(0, len - 2).toFixed(2)}:d=2[m];[g][m]amix=inputs=2:duration=longest:normalize=0[a]`;
+        const mix = `[0:a]volume=0.4[g];[1:a]volume=0.5,afade=t=out:st=${Math.max(0, len - 2).toFixed(2)}:d=2[m];[g][m]amix=inputs=2:duration=longest:normalize=0[a]`;
         code = await ff.exec([...input, "-i", "song.mp3", "-filter_complex", mix, "-map", "0:v:0", "-map", "[a]", ...tail]);
         if (code !== 0) code = await ff.exec([...input, "-i", "song.mp3", "-map", "0:v:0", "-map", "1:a:0", ...tail]); // recording without sound
       } else {

@@ -20,7 +20,7 @@
 .cwc .ghost:disabled { opacity: .5; cursor: default; }
 .cwc button:focus-visible, .cwc .drop:focus-within { outline: 2px solid #d4a24c; outline-offset: 2px; }
 .cwc .row { display: flex; gap: 8px; }
-.cwc .row > :first-child { flex: 1; min-width: 0; }
+.cwc .row > :first-child, .cwc .row > input { flex: 1; min-width: 0; width: auto; }
 .cwc .mono { font-size: 14px; padding: 11px 14px; border-radius: 10px; background: #0e0e10; border: 1px solid var(--cline); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cwc .box { border: 1px solid var(--cline); border-radius: 12px; padding: 14px; margin-top: 14px; background: #111113; }
 .cwc .box p { margin: 0 0 10px; font-size: 14px; }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { exchangeYouTubeCode } from "@/lib/youtube-api";
+import { creatorApi } from "@/lib/creator-api";
 import { Loader2, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -10,8 +11,12 @@ const YouTubeCallbackPage = () => {
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('');
   const [helpText, setHelpText] = useState('');
+  // set by the creator page: this sign-in connects the creator's own channel, not one of ours
+  const [creator] = useState(() => typeof window !== 'undefined' && sessionStorage.getItem('cw_creator_connect') === '1');
+  const home = creator ? '/creator' : '/admin/settings';
 
   useEffect(() => {
+    sessionStorage.removeItem('cw_creator_connect');
     const code = searchParams.get('code');
     const error = searchParams.get('error');
 
@@ -28,6 +33,18 @@ const YouTubeCallbackPage = () => {
     }
 
     const exchange = async () => {
+      if (creator) {
+        try {
+          const r = await creatorApi<{ own: string }>('/connect', { code });
+          setStatus('success');
+          setMessage(`Connected to: ${r.own}`);
+          setTimeout(() => navigate('/creator'), 2000);
+        } catch (e: any) {
+          setStatus('error');
+          setMessage(e.message);
+        }
+        return;
+      }
       const redirectUri = `${window.location.origin}/youtube-callback`;
       const res = await exchangeYouTubeCode(code, redirectUri);
       if (res.success) {
@@ -50,7 +67,7 @@ const YouTubeCallbackPage = () => {
     };
 
     exchange();
-  }, [searchParams, navigate]);
+  }, [searchParams, navigate, creator]);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
@@ -66,7 +83,7 @@ const YouTubeCallbackPage = () => {
           <>
             <CheckCircle2 className="w-10 h-10 text-success mx-auto" />
             <p className="font-medium text-foreground">{message}</p>
-            <p className="text-sm text-muted-foreground">Redirecting to settings...</p>
+            <p className="text-sm text-muted-foreground">{creator ? 'Taking you back...' : 'Redirecting to settings...'}</p>
           </>
         )}
         {status === 'error' && (
@@ -80,8 +97,8 @@ const YouTubeCallbackPage = () => {
                 <p className="text-xs text-muted-foreground break-all">{helpText}</p>
               </div>
             )}
-            <Button variant="outline" onClick={() => navigate('/admin/settings')}>
-              Back to Settings
+            <Button variant="outline" onClick={() => navigate(home)}>
+              {creator ? 'Go back' : 'Back to Settings'}
             </Button>
           </>
         )}

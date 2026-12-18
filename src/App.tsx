@@ -45,6 +45,8 @@ import IgAutoReplyPage from "./pages/IgAutoReplyPage";
 import TwitterPage from "./pages/TwitterPage";
 import ThreadsPage from "./pages/ThreadsPage";
 import FacebookAutoPostPage from "./pages/FacebookAutoPostPage";
+import CreatorReviewPage from "./pages/CreatorReviewPage";
+import CreatorPage from "./pages/CreatorPage";
 
 // User-facing auth + dashboard
 import SignInPage from "./pages/SignInPage";
@@ -98,6 +100,7 @@ const App = () => (
             {/* User sign-in + dashboard (any Google account) */}
             <Route path="/signin" element={<SignInPage />} />
             <Route path="/signup" element={<SignInPage />} />
+            <Route path="/creator" element={<CreatorPage />} />
             <Route path="/dashboard" element={<UserAuthGate><UserDashboardPage /></UserAuthGate>} />
 
             {/* OAuth 2.1 consent screen for MCP clients */}
@@ -117,6 +120,7 @@ const App = () => (
               <Route path="twitter" element={<TwitterPage />} />
               <Route path="threads" element={<ThreadsPage />} />
               <Route path="fb-auto-post" element={<FacebookAutoPostPage />} />
+              <Route path="creators" element={<CreatorReviewPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
 

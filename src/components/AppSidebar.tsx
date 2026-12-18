@@ -15,6 +15,7 @@ import {
   Moon,
   AtSign,
   CalendarClock,
+  UserCheck,
 } from "lucide-react";
 
 const XIcon = (props: any) => (
@@ -39,6 +40,7 @@ const navGroups = [
       { to: "/admin/upload", icon: Upload, label: "Upload Video" },
       { to: "/admin/bulk-upload", icon: Youtube, label: "Bulk Upload" },
       { to: "/admin/my-videos", icon: Video, label: "My Videos" },
+      { to: "/admin/creators", icon: UserCheck, label: "Creator Videos" },
     ],
   },
   {

@@ -19,6 +19,7 @@ Disallow: /youtube-callback
 
 User-agent: *
 Allow: /
+Disallow: /creator
 Disallow: /admin
 Disallow: /admin/
 Disallow: /u/

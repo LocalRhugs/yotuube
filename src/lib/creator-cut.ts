@@ -57,7 +57,7 @@ export async function cutVideo(
   file: File, duration: number, songs: Song[], getSong: (id: string) => Promise<Uint8Array>, onStep: (done: number, total: number) => void,
 ): Promise<CutPart[]> {
   const total = partCount(duration);
-  const picks = [...songs].sort(() => Math.random() - 0.5).slice(0, total);
+  const picks = songs.slice(0, total);
   const ff = await loadFFmpeg();
   try {
     await ff.createDir("/in");

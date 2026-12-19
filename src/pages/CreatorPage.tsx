@@ -54,7 +54,7 @@ const CreatorPage = () => {
   const [tab, setTab] = useState<"up" | "ch">("up");
   const [games, setGames] = useState<KeyGame[]>([]), [find, setFind] = useState(""), [game, setGame] = useState<KeyGame | null>(null);
   const [link, setLink] = useState<Link | null>(null), [edit, setEdit] = useState(false), [his, setHis] = useState(""), [linkErr, setLinkErr] = useState(""), [copied, setCopied] = useState(false);
-  const [file, setFile] = useState<File | null>(null), [over, setOver] = useState(false), [music, setMusic] = useState<"us" | "him">("us");
+  const [file, setFile] = useState<File | null>(null), [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false), [pct, setPct] = useState(0), [msg, setMsg] = useState<{ t: string; c?: string } | null>(null);
   const [ownMsg, setOwnMsg] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -113,13 +113,13 @@ const CreatorPage = () => {
     try {
       const duration = await videoDuration(file);
       if (duration < 60) throw new Error("That video is under a minute. Record 10 to 11 minutes.");
-      const songs = music === "us" ? (await creatorApi<{ songs: Song[] }>("/songs")).songs : [];
+      const songs = (await creatorApi<{ songs: Song[] }>("/songs")).songs;
       const getSong = async (id: string) => new Uint8Array(await (await creatorFetch("/song/" + id)).arrayBuffer());
       const parts = await cutVideo(file, duration, songs, getSong, (d, t) => {
         setPct((d / t) * 30); setMsg({ t: `Splitting your video, part ${Math.min(d + 1, t)} of ${t}. Keep this page open.` });
       });
       const start = await creatorApi<{ id: string; chunk: number; parts: string[] }>("/video", {
-        universe_id: game.universe_id, music, duration, parts: parts.map((p) => ({ size: p.blob.size, seconds: p.seconds, song: p.song })),
+        universe_id: game.universe_id, duration, parts: parts.map((p) => ({ size: p.blob.size, seconds: p.seconds, song: p.song })),
       });
       const total = parts.reduce((a, p) => a + p.blob.size, 0);
       let sent = 0;
@@ -205,9 +205,7 @@ const CreatorPage = () => {
             {file ? <span><b>{file.name}</b><br />{(file.size / 1e6).toFixed(0)} MB, ready to send</span> : <span><b>Choose a video</b> or drop it here<br />MP4 or MOV, up to 900 MB</span>}
           </label>
           <span className="lab">Music</span>
-          {([["us", "Add music for me", "Each part gets its own song."], ["him", "My video already has music", "We leave the sound alone. Use songs that are free to use."]] as const).map(([v, t, d]) => (
-            <label key={v} className={"opt" + (music === v ? " on" : "")}><input type="radio" name="cw-music" checked={music === v} disabled={busy} onChange={() => setMusic(v)} /><span><b>{t}</b><small>{d}</small></span></label>
-          ))}
+          <div className="box">Record without music. We add it for you, a different song on every part.</div>
           <button className="main" type="button" disabled={busy || !file || !saved} onClick={send}>{busy ? "Working..." : "Send video"}</button>
           {busy && <div className="bar"><i style={{ width: `${pct}%` }} /></div>}
           {msg ? <div className={"msg " + (msg.c || "")} role="status">{msg.t}</div> : file && !saved && <div className="msg">{game ? "Save your BSTLAR link for this game, then you can send it." : "Pick the game, then you can send it."}</div>}
